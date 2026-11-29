@@ -72,6 +72,7 @@ jobs:
 
           rsync -azR \
             app.py requirements.txt templates/index.html \
+            config/nginx-week5.conf config/week5-chat.service config/commit.conf \
             "$target:$release/"
 
           ssh -o BatchMode=yes "$target" \
