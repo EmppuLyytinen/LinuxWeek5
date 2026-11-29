@@ -98,7 +98,3 @@ def test_history(monkeypatch):
         {"role": "assistant", "content": "Hi"}]
 
 
-def test_ci_failure_demo():
-    actual = 1
-    expected = 2
-    assert actual == expected
