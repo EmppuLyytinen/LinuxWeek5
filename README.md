@@ -54,23 +54,23 @@ For deployment, I used github Actions. When I push changes to main, the workflow
 
 I also made some changes to keep the application secure.
 
--Flask and Ollama only listen on localhost.
--The database password is stored in `/etc/week5-chat.env`.
--The environment file is owned by root and the application group, with permissions `640`.
--GitHub Actions uses its own SSH key and deployment user.
--Passwords and private keys are not stored in the repository.
+- Flask and Ollama only listen on localhost.
+- The database password is stored in `/etc/week5-chat.env`.
+- The environment file is owned by root and the application group, with permissions `640`.
+- GitHub Actions uses its own SSH key and deployment user.
+- Passwords and private keys are not stored in the repository.
 
 ## Testing
 
 I tested the application and deployment during the assignment.
 
--The AI chat works through the public `/viikko5/` page.
--Messages are saved in mariaDB and can be loaded after refreshing the page.
--A new browser session starts with a separate conversation.
--I tested two successful automatic deployments using different commits.
--I also added a failing pytest test to check the pipeline. The test failed and the deployment was skipped.
--I checked that the database replication to Server B was working.
--The pages from earlier weeks were still working after the deployment.
+- The AI chat works through the public `/viikko5/` page.
+- Messages are saved in mariaDB and can be loaded after refreshing the page.
+- A new browser session starts with a separate conversation.
+- I tested two successful automatic deployments using different commits.
+- I also added a failing pytest test to check the pipeline. The test failed and the deployment was skipped.
+- I checked that the database replication to Server B was working.
+- The pages from earlier weeks were still working after the deployment.
 
 ## Server information
 
