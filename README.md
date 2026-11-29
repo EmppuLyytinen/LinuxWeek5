@@ -80,6 +80,8 @@ https://github.com/EmppuLyytinen/LinuxWeek5/actions/runs/46289176102
 
 After that I removed the failing test and the deployment worked normally again.
 
+In addition i rebooted server A to check that everything starts automatically. After the reboot nginx, mariadb, Ollama, week5-chat and tailscale were all active. Health endpoint was OK too.
+
 ## Server information
 
 I used the Qwen2.5 0.5B model because my server does not have a GPU. Server A has about 3.7 GiB of RAM, so I wanted to use a smaller model.
