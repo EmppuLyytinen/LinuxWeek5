@@ -72,6 +72,14 @@ I tested the application and deployment during the assignment.
 - I checked that the database replication to Server B was working.
 - The pages from earlier weeks were still working after the deployment.
 
+I also tested what happens when pytest fails. I added a test that was supposed to fail. github Actions stopped the deployment because the test did not pass.
+
+Here is the failed workflow run:
+
+https://github.com/EmppuLyytinen/LinuxWeek5/actions/runs/46289176102
+
+After that I removed the failing test and the deployment worked normally again.
+
 ## Server information
 
 I used the Qwen2.5 0.5B model because my server does not have a GPU. Server A has about 3.7 GiB of RAM, so I wanted to use a smaller model.
