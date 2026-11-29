@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Week 5 - AI Chat</title>
+
+    <style>
+        body {
+            background-color: #121b2b;
+            color: white;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 15px;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        p {
+            color: #b7c4d6;
+        }
+
+        .chat {
+            background-color: #202e44;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        #messages {
+            height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background-color: #35465e;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .user {
+            background-color: #2857a4;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button {
+            background-color: #38bdf8;
+            color: #102033;
+            border: none;
+            border-radius: 5px;
+            padding: 12px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+        }
+
+        #status {
+            font-size: 14px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>My Linux AI Chat</h1>
+        <p>Week 5 - Flask, Ollama and MariaDB</p>
+
+        <div class="chat">
+            <div id="messages"></div>
+
+            <form id="chatForm">
+                <input id="messageInput"
+                       type="text"
+                       maxlength="2000"
+                       placeholder="Write a message..."
+                       required>
+                <button id="sendButton" type="submit">Send</button>
+            </form>
+
+            <p id="status">Ready to chat!</p>
+            <button id="newButton">New conversation</button>
+        </div>
+    </main>
+
+    <script>
+        const messages = document.getElementById("messages");
+        const input = document.getElementById("messageInput");
+        const form = document.getElementById("chatForm");
+        const status = document.getElementById("status");
+        const sendButton = document.getElementById("sendButton");
+        const newButton = document.getElementById("newButton");
+
+        // Luodaan tunniste uudelle keskustelulle
+        function newId() {
+            const bytes = crypto.getRandomValues(new Uint8Array(16));
+
+            bytes[6] = (bytes[6] & 15) | 64;
+            bytes[8] = (bytes[8] & 63) | 128;
+
+            const hex = Array.from(bytes, b =>
+                b.toString(16).padStart(2, "0")
+            ).join("");
+
+            return [
+                hex.slice(0, 8),
+                hex.slice(8, 12),
+                hex.slice(12, 16),
+                hex.slice(16, 20),
+                hex.slice(20)
+            ].join("-");
+        }
+
+        let chatId = localStorage.getItem("week5_chat");
+
+        if (!chatId) {
+            chatId = newId();
+            localStorage.setItem("week5_chat", chatId);
+        }
+
+        // Näytetään viesti chatissa
+        function addMessage(role, text) {
+            const div = document.createElement("div");
+            div.className = "message " + role;
+
+            const name = role === "user" ? "You" : "AI";
+            div.textContent = name + ": " + text;
+
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+
+            return div;
+        }
+
+        // Haetaan vanhat viestit tietokannasta
+        async function loadHistory() {
+            try {
+                const response = await fetch("api/history/" + chatId);
+
+                if (!response.ok) {
+                    throw new Error("Could not load history");
+                }
+
+                const data = await response.json();
+
+                data.messages.forEach(msg => {
+                    addMessage(msg.role, msg.content);
+                });
+
+            } catch (error) {
+                status.textContent = error.message;
+            }
+        }
+
+        // Lähetetään viesti Flask-sovellukselle
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const text = input.value.trim();
+
+            if (!text) {
+                return;
+            }
+
+            const bubble = addMessage("user", text);
+            input.value = "";
+            status.textContent = "AI is thinking...";
+
+            sendButton.disabled = true;
+            newButton.disabled = true;
+
+            try {
+                const response = await fetch("api/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        conversation_id: chatId,
+                        message: text
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Something went wrong");
+                }
+
+                addMessage("assistant", data.reply);
+                status.textContent = "Ready to chat!";
+
+            } catch (error) {
+                bubble.remove();
+                input.value = text;
+                status.textContent = "Error: " + error.message;
+            }
+
+            sendButton.disabled = false;
+            newButton.disabled = false;
+        });
+
+        // Aloitetaan uusi keskustelu
+        newButton.addEventListener("click", function() {
+            chatId = newId();
+            localStorage.setItem("week5_chat", chatId);
+
+            messages.innerHTML = "";
+            status.textContent = "New conversation started!";
+        });
+
+        loadHistory();
+    </script>
+</body>
+</html>
