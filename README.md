@@ -182,3 +182,50 @@ The "free -h" command showed 3.7 GiB of RAM, with about 2.6 GiB available while 
 Finally I checked the ports with "ss -ltnp". Gunicorn was listening on 127.0.0.1:5002 and Ollama on 127.0.0.1:11434. Neither was listening on a public interface.
 
 These results matched the server setup I had planned.
+
+## Server command outputs
+
+I also saved some outputs from the server to show that everything was working. I removed the password information and shortened the outputs a little.
+
+**Systemd service**
+
+    $ systemctl status week5-chat
+    Active: active (running)
+
+    $ systemctl show week5-chat -p User -p Group
+    User=week5chat
+    Group=week5chat
+
+**File permissions**
+
+    $ sudo ls -ld /opt/week5-chat
+    drwxr-x--- 4 root root 4096 /opt/week5-chat
+
+    $ sudo ls -l /etc/week5-chat.env /etc/week5-commit.env
+    -rw-r----- root week5chat /etc/week5-chat.env
+    -rw-r----- root week5chat /etc/week5-commit.env
+
+**Database permissions**
+
+    $ SHOW GRANTS FOR 'week5chat'@'localhost';
+    GRANT SELECT, INSERT, UPDATE, DELETE
+    ON week5_chat.* TO week5chat@localhost
+
+**Ollama and memory**
+
+    $ ollama list
+    qwen2.5:0.5b-instruct    397 MB
+
+    $ ollama ps
+    qwen2.5:0.5b-instruct    486 MB    100% CPU
+
+    $ free -h
+    Mem: 3.7Gi total, 1.1Gi used, 2.6Gi available
+
+**Network**
+
+    $ sudo ss -ltnp
+    127.0.0.1:5002     gunicorn
+    127.0.0.1:11434    ollama
+
+These results showed that the chat was running with the correct permissions and both Flask and Ollama were only listening on localhost.
