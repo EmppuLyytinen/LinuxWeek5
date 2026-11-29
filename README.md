@@ -87,3 +87,46 @@ After fixing those, the automatic deployment started working.
 I learned more about CI/CD, github Actions, SSH, systemd and running a local AI model on Linux.
 
 The chat application uses Server A. Server B works as a read-only replica.
+
+## Server checks
+
+I also checked the server settings and permissions after deploying the application.
+
+- The "week5-chat" service was active and running.
+- The application runs as the "week5chat" user and group.
+- The application directory is "/opt/week5-chat" and has permissions 750.
+- The environment files are owned by root and the "week5chat" group. Both have permissions 640.
+- The database user has SELECT, INSERT, UPDATE and DELETE permissions only on "week5_chat".
+- Gunicorn listens on "127.0.0.1:5002".
+- Ollama listens on "127.0.0.1:11434".
+
+### Model and server resources
+
+I checked the installed Ollama model and server resources.
+
+- Model: "qwen2.5:0.5b-instruct"
+- Model size: 397 MB
+- RAM: 3.7 GiB total, about 3.1 GiB available during the check
+- Disk: 77 GiB total, 71 GiB available
+- Disk usage: 8%
+- Swap: 0 B
+
+I chose the smaller model because the server runs on CPU without a GPU.
+
+### Commands used for checking
+
+I used these commands to check the services and server settings:
+
+- systemctl status week5-chat
+- systemctl show week5-chat -p User -p Group
+- sudo ls -ld /opt/week5-chat
+- sudo ls -l /etc/week5-chat.env /etc/week5-commit.env
+- SHOW GRANTS for the "week5chat" database user
+- ollama list
+- free -h
+- df -h /
+- sudo ss -ltnp
+
+The checks showed that service was running and the application and model ports were only listening on localhost.
+
+
