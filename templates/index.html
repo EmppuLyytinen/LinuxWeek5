@@ -1,200 +1,423 @@
-
 <!DOCTYPE html>
-<html lang="fi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Week 5 - AI Chat</title>
-
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #121b2b;
-            color: white;
-            font-family: Arial, sans-serif;
             margin: 0;
+            background: #111b2a;
+            color: #e8edf5;
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
         }
 
         main {
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 15px;
+            width: min(920px, calc(100% - 36px));
+            margin: 44px auto 70px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 4px;
+        }
+
+        .tux {
+            flex: 0 0 auto;
+            width: 110px;
+            height: 132px;
+            object-fit: contain;
+        }
+
+        .brand-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: #7dccaa;
+            font: 14px Consolas, "Courier New", monospace;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
         }
 
         h1 {
-            margin-bottom: 5px;
+            margin: 0;
+            font-size: clamp(26px, 4vw, 36px);
+            line-height: 1.2;
         }
 
-        p {
-            color: #b7c4d6;
+        .subtitle {
+            margin: 11px 0 25px;
+            color: #b0becf;
+            font-size: 15px;
         }
 
-        .chat {
-            background-color: #202e44;
-            border-radius: 10px;
-            padding: 20px;
+        .page-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            padding-bottom: 4px;
+        }
+
+        a {
+            color: #89c5ee;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .chat-panel {
+            overflow: hidden;
+            border: 1px solid #35445a;
+            border-radius: 9px;
+            background: #1d2b40;
+        }
+
+        .chat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            border-bottom: 1px solid #35445a;
+        }
+
+        .chat-top h2 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .model-name {
+            margin: 3px 0 0;
+            color: #a7b6c8;
+            font: 13px Consolas, "Courier New", monospace;
         }
 
         #messages {
-            height: 400px;
+            min-height: 340px;
+            height: 390px;
             overflow-y: auto;
-            margin-bottom: 20px;
+            padding: 22px;
+            background: #141f2f;
+        }
+
+        .empty-message {
+            color: #8193aa;
+            font-size: 14px;
         }
 
         .message {
-            background-color: #35465e;
-            padding: 12px;
+            max-width: 85%;
+            width: fit-content;
+            margin-bottom: 14px;
+            padding: 12px 15px;
+            border: 1px solid #40516a;
             border-radius: 8px;
-            margin-bottom: 12px;
-            white-space: pre-wrap;
+            background: #26384f;
             overflow-wrap: anywhere;
         }
 
-        .user {
-            background-color: #2857a4;
+        .message strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 13px;
+            color: #a8d7f0;
         }
 
-        form {
+        .message p {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        .message.user {
+            margin-left: auto;
+            border-color: #456b89;
+            background: #284660;
+        }
+
+        .message.user strong {
+            color: #e9f4fb;
+        }
+
+        #chatForm {
             display: flex;
             gap: 10px;
+            padding: 17px 20px 10px;
         }
 
-        input {
+        #messageInput {
             flex: 1;
             min-width: 0;
-            padding: 12px;
+            padding: 12px 13px;
+            border: 1px solid #53637a;
             border-radius: 5px;
-            border: none;
+            background: #111b2a;
+            color: #f0f4fa;
+            font: inherit;
+        }
+
+        #messageInput:focus {
+            outline: 2px solid #6faace;
+            outline-offset: 1px;
         }
 
         button {
-            background-color: #38bdf8;
-            color: #102033;
-            border: none;
+            padding: 10px 16px;
+            border: 1px solid #6ca9ca;
             border-radius: 5px;
-            padding: 12px;
+            background: #6ca9ca;
+            color: #0c2332;
+            font: inherit;
+            font-weight: bold;
             cursor: pointer;
         }
 
+        button:hover {
+            background: #8bc4e1;
+        }
+
         button:disabled {
-            opacity: 0.5;
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .secondary-button {
+            border-color: #55687d;
+            background: transparent;
+            color: #d7e3ef;
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        .secondary-button:hover {
+            background: #304158;
         }
 
         #status {
+            min-height: 25px;
+            margin: 0;
+            padding: 0 20px 14px;
+            color: #b0becf;
+            font-size: 13px;
+        }
+
+        .documentation {
+            margin-top: 36px;
+            padding-top: 25px;
+            border-top: 1px solid #39485c;
+        }
+
+        .documentation h2 {
+            margin: 0 0 6px;
+            font-size: 23px;
+        }
+
+        .documentation > p {
+            margin: 0 0 20px;
+            color: #b7c5d5;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 36px;
+            row-gap: 8px;
+        }
+
+        .info-grid section {
+            padding: 17px 0;
+            border-top: 1px solid #334357;
+        }
+
+        .info-grid h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            color: #e5eef7;
+        }
+
+        .info-grid p {
+            margin: 0 0 10px;
+            color: #b8c6d6;
             font-size: 14px;
-            margin-top: 15px;
+        }
+
+        .info-grid p:last-child {
+            margin-bottom: 0;
+        }
+
+        .request-path {
+            color: #90d4b8;
+            font: 13px/1.8 Consolas, "Courier New", monospace;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            margin-top: 24px;
+            padding-top: 17px;
+            border-top: 1px solid #334357;
+            color: #8193a9;
+            font-size: 13px;
+        }
+
+        @media (max-width: 650px) {
+            .brand {
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .tux {
+                width: 70px;
+                height: 84px;
+            }
+
+            main {
+                margin-top: 26px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 13px;
+            }
+
+            .chat-top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            #messages {
+                height: 350px;
+                min-height: 0;
+                padding: 14px;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+
+            #chatForm {
+                padding: 14px 12px 10px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 
+
 <body>
     <main>
-        <h1>My Linux AI Chat</h1>
-        <p>Week 5 - Flask, Ollama and MariaDB</p>
+        <header>
+            <div class="brand">
+                <img class="tux"
+                     src="https://upload.wikimedia.org/wikipedia/commons/3/35/Tux.svg"
+                     alt="Tux, the Linux penguin mascot" width="110" height="132">
+                <div class="brand-content">
+                    <p class="eyebrow">$ linux / week 5</p>
+                    <div class="page-heading">
+                        <h1>My Linux AI Chat</h1>
+                        <nav class="page-links" aria-label="Project links">
+                            <a href="https://github.com/EmppuLyytinen/LinuxWeek5">GitHub</a>
+                            <a href="https://github.com/EmppuLyytinen/LinuxWeek5/actions">Actions</a>
+                        </nav>
+                    </div>
+                    <p class="subtitle">Flask, Ollama and MariaDB on cPouta Server A</p>
+                </div>
+            </div>
+        </header>
 
-        <div class="chat">
-            <div id="messages"></div>
+        <section class="chat-panel" aria-label="AI chat">
+            <div class="chat-top">
+                <div>
+                    <h2>Chat</h2>
+                    <p class="model-name">qwen2.5:0.5b-instruct / local model</p>
+                </div>
+                <button class="secondary-button" id="newButton" type="button">New conversation</button>
+            </div>
+
+            <div id="messages" aria-live="polite"></div>
 
             <form id="chatForm">
-                <input id="messageInput"
-                       type="text"
-                       maxlength="2000"
-                       placeholder="Write a message..."
-                       required>
+                <input id="messageInput" type="text" maxlength="2000"
+                       placeholder="Write a message..." aria-label="Message" required>
                 <button id="sendButton" type="submit">Send</button>
             </form>
+            <p id="status" role="status">Ready to chat.</p>
+        </section>
 
-            <p id="status">Ready to chat!</p>
-            <button id="newButton">New conversation</button>
-        </div>
-    </main>
-<section class="chat" style="margin-top: 20px;">
+        <section class="documentation" id="about">
             <h2>About this project</h2>
+            <p>I built this chat for Week 5 of my Linux course. It runs on my cPouta server.</p>
 
-            <p>
-                I built this AI chat using Flask, Ollama and mariaDB.
-                The browser sends requests through Nginx to Flask.
-                Flask uses Ollama to generate answers and mariaDB
-                to save the conversation history.
-            </p>
+            <div class="info-grid">
+                <section>
+                    <h3>How it works</h3>
+                    <p class="request-path">Browser → Nginx → Flask → Ollama / MariaDB</p>
+                    <p>Nginx forwards /viikko5/ to Flask and Gunicorn on localhost port 5002. Flask sends messages to Ollama on port 11434 and saves the chat history in MariaDB.</p>
+                </section>
 
-            <h3>Server setup</h3>
-            <p>
-                Nginx forwards /viikko5/ to Flask on localhost port 5002.
-                Ollama runs locally on port 11434.
-                The application runs with Gunicorn and systemd
-                using its own Linux user, week5chat.
-            </p>
+                <section>
+                    <h3>Server setup</h3>
+                    <p>The application runs as the week5chat Linux user. Flask and Ollama only listen on localhost.</p>
+                    <p>Server A has about 3.7 GiB of RAM. I chose Qwen2.5 0.5B because it can run on the CPU without a GPU.</p>
+                </section>
 
-            <p>
-                Server A has about 3.7 GiB of RAM.
-                I chose qwen2.5 0.5B because it is a small model
-                that can run on the CPU without a GPU.
-            </p>
+                <section>
+                    <h3>Database and security</h3>
+                    <p>The chat has its own MariaDB database and user. The conversation history is also replicated to Server B as part of the Week 4 setup.</p>
+                    <p>The database password is stored in a protected environment file. Deployment uses a separate Linux user and SSH key.</p>
+                </section>
 
-            <h3>Database and security</h3>
-            <p>
-                The chat uses its own MariaDB database and user.
-                The conversation history is also replicated
-                to Server B, which works as a read-only replica.
-            </p>
+                <section>
+                    <h3>CI/CD pipeline</h3>
+                    <p>GitHub Actions runs Ruff and five pytest tests on pushes and pull requests. A push to main deploys automatically only if the tests pass.</p>
+                    <p>Deployment uses Tailscale and SSH. I tested two successful deployments from different commits and a failing pytest test that prevented deployment.</p>
+                </section>
 
-            <p>
-                The database password is stored in a protected
-                environment file. github actions uses a separate
-                deployment user, SSH key and tailscale connection.
-            </p>
+                <section>
+                    <h3>What I learned</h3>
+                    <p>The hardest part was setting up automatic deployment. I had to fix the Tailscale access rules and the deployment script before it worked correctly.</p>
+                </section>
 
-            <h3>CI/CD pipeline</h3>
-            <p>
-                GitHub Actions runs Ruff and pytest on every push
-                and pull request. Pushes to main are deployed
-                automatically if the tests pass.
-            </p>
+                <section>
+                    <h3>Project files</h3>
+                    <p>The source code, tests, Nginx configuration, systemd service, SQL schema and deployment script are in the GitHub repository.</p>
+                    <p><a href="https://github.com/EmppuLyytinen/LinuxWeek5">View the source code</a></p>
+                </section>
+            </div>
+        </section>
 
-            <p>
-                I tested two successful deployments from different
-                commits. I also tested a failing pytest test,
-                which stopped the deployment as expected.
-            </p>
-
-            <h3>What I learned</h3>
-            <p>
-                The hardest part was configuring the automatic
-                deployment. I had to fix the tailscale connection
-                settings and the deployment script. Quite interesting project overall :)
-            </p>
-
-            <p>
-                <a href="https://github.com/EmppuLyytinen/LinuxWeek5"
-                   style="color: #38bdf8;">
-                    GitHub repository
-                </a>
-            </p>
-</section>
+        <footer>Week 5 · Linux server project</footer>
+    </main>
 
     <script>
         const messages = document.getElementById("messages");
-cat >> README.md <<'EOF'
-
-## Database replication
-
-The Week 5 chat uses MariaDB on Server A.
-
-The conversation history is also replicated to Server B using the MariaDB replication configured in Week 4.
-
-I checked the replication on Server B. The database contained 8 saved messages, both replication threads were running and the reported delay was 0 seconds.
-
-The chat application uses Server A. Server B works as a read-only replica.
-EOF        const input = document.getElementById("messageInput");
+        const input = document.getElementById("messageInput");
         const form = document.getElementById("chatForm");
         const status = document.getElementById("status");
         const sendButton = document.getElementById("sendButton");
         const newButton = document.getElementById("newButton");
 
-        // Luodaan tunniste uudelle keskustelulle
         function newId() {
             const bytes = crypto.getRandomValues(new Uint8Array(16));
-
             bytes[6] = (bytes[6] & 15) | 64;
             bytes[8] = (bytes[8] & 63) | 128;
 
@@ -212,69 +435,70 @@ EOF        const input = document.getElementById("messageInput");
         }
 
         let chatId = localStorage.getItem("week5_chat");
-
         if (!chatId) {
             chatId = newId();
             localStorage.setItem("week5_chat", chatId);
         }
 
-        // Näytetään viesti chatissa
         function addMessage(role, text) {
-            const div = document.createElement("div");
-            div.className = "message " + role;
+            const bubble = document.createElement("div");
+            bubble.className = "message " + role;
 
-            const name = role === "user" ? "You" : "AI";
-            div.textContent = name + ": " + text;
+            const title = document.createElement("strong");
+            title.textContent = role === "user" ? "You" : "AI";
 
-            messages.appendChild(div);
+            const body = document.createElement("p");
+            body.textContent = text;
+
+            bubble.append(title, body);
+            messages.appendChild(bubble);
             messages.scrollTop = messages.scrollHeight;
-
-            return div;
+            return bubble;
         }
 
-        // Haetaan vanhat viestit tietokannasta
         async function loadHistory() {
             try {
                 const response = await fetch("api/history/" + chatId);
-
                 if (!response.ok) {
                     throw new Error("Could not load history");
                 }
 
                 const data = await response.json();
-
                 data.messages.forEach(msg => {
                     addMessage(msg.role, msg.content);
                 });
 
+                if (data.messages.length === 0) {
+                    const empty = document.createElement("p");
+                    empty.className = "empty-message";
+                    empty.id = "empty-message";
+                    empty.textContent = "No messages yet. Start a conversation below.";
+                    messages.appendChild(empty);
+                }
             } catch (error) {
                 status.textContent = error.message;
             }
         }
 
-        // Lähetetään viesti Flask-sovellukselle
         form.addEventListener("submit", async function(event) {
             event.preventDefault();
-
             const text = input.value.trim();
+            if (!text) return;
 
-            if (!text) {
-                return;
-            }
+            const empty = document.getElementById("empty-message");
+            if (empty) empty.remove();
 
             const bubble = addMessage("user", text);
             input.value = "";
             status.textContent = "AI is thinking...";
-
             sendButton.disabled = true;
             newButton.disabled = true;
+            input.disabled = true;
 
             try {
                 const response = await fetch("api/chat", {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         conversation_id: chatId,
                         message: text
@@ -282,31 +506,30 @@ EOF        const input = document.getElementById("messageInput");
                 });
 
                 const data = await response.json();
-
                 if (!response.ok) {
                     throw new Error(data.error || "Something went wrong");
                 }
 
                 addMessage("assistant", data.reply);
-                status.textContent = "Ready to chat!";
-
+                status.textContent = "Ready to chat.";
             } catch (error) {
                 bubble.remove();
                 input.value = text;
                 status.textContent = "Error: " + error.message;
+            } finally {
+                sendButton.disabled = false;
+                newButton.disabled = false;
+                input.disabled = false;
+                input.focus();
             }
-
-            sendButton.disabled = false;
-            newButton.disabled = false;
         });
 
-        // Aloitetaan uusi keskustelu
         newButton.addEventListener("click", function() {
             chatId = newId();
             localStorage.setItem("week5_chat", chatId);
-
-            messages.innerHTML = "";
-            status.textContent = "New conversation started!";
+            messages.replaceChildren();
+            status.textContent = "New conversation started.";
+            input.focus();
         });
 
         loadHistory();
