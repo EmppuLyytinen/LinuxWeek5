@@ -129,4 +129,28 @@ I used these commands to check the services and server settings:
 
 The checks showed that service was running and the application and model ports were only listening on localhost.
 
+## Server test results
 
+I checked that everything was working correctly after the deployment.
+
+The week5-chat service was running normally with the user and group "week5chat". I also checked the file permissions. The application folder has permissions 750 and both environment files have permissions 640.
+
+For the database I used a separate user called "week5chat". It only has SELECT, INSERT, UPDATE and DELETE permissions on the "week5_chat" database.
+
+### Ollama and server resources
+
+I tested the AI model by sending it a simple "Hello" message. It answered correctly and I checked the memory usage while the model was running.
+
+The model was using about 486 MB of memory and running completely on CPU. Server A has 3.7 GiB of RAM and about 2.6 GiB was available during the test.
+
+I also checked the disk space. The server has 77 GiB of storage and about 71 GiB was still available. Only 8% of the disk was used.
+
+### Network and security
+
+I checked the ports using the "ss -ltnp" command.
+
+Gunicorn was listening on 127.0.0.1:5002 and Ollama on 127.0.0.1:11434. Neither service was listening on a public interface.
+
+I also checked that the database password was stored in a protected environment file and not in the github repository.
+
+Everything seemed to work like it should during these checks.
