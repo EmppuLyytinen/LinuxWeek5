@@ -107,10 +107,85 @@
             <button id="newButton">New conversation</button>
         </div>
     </main>
+<section class="chat" style="margin-top: 20px;">
+            <h2>About this project</h2>
+
+            <p>
+                I built this AI chat using Flask, Ollama and mariaDB.
+                The browser sends requests through Nginx to Flask.
+                Flask uses Ollama to generate answers and mariaDB
+                to save the conversation history.
+            </p>
+
+            <h3>Server setup</h3>
+            <p>
+                Nginx forwards /viikko5/ to Flask on localhost port 5002.
+                Ollama runs locally on port 11434.
+                The application runs with Gunicorn and systemd
+                using its own Linux user, week5chat.
+            </p>
+
+            <p>
+                Server A has about 3.7 GiB of RAM.
+                I chose qwen2.5 0.5B because it is a small model
+                that can run on the CPU without a GPU.
+            </p>
+
+            <h3>Database and security</h3>
+            <p>
+                The chat uses its own MariaDB database and user.
+                The conversation history is also replicated
+                to Server B, which works as a read-only replica.
+            </p>
+
+            <p>
+                The database password is stored in a protected
+                environment file. github actions uses a separate
+                deployment user, SSH key and tailscale connection.
+            </p>
+
+            <h3>CI/CD pipeline</h3>
+            <p>
+                GitHub Actions runs Ruff and pytest on every push
+                and pull request. Pushes to main are deployed
+                automatically if the tests pass.
+            </p>
+
+            <p>
+                I tested two successful deployments from different
+                commits. I also tested a failing pytest test,
+                which stopped the deployment as expected.
+            </p>
+
+            <h3>What I learned</h3>
+            <p>
+                The hardest part was configuring the automatic
+                deployment. I had to fix the tailscale connection
+                settings and the deployment script. Quite interesting project overall :)
+            </p>
+
+            <p>
+                <a href="https://github.com/EmppuLyytinen/LinuxWeek5"
+                   style="color: #38bdf8;">
+                    GitHub repository
+                </a>
+            </p>
+</section>
 
     <script>
         const messages = document.getElementById("messages");
-        const input = document.getElementById("messageInput");
+cat >> README.md <<'EOF'
+
+## Database replication
+
+The Week 5 chat uses MariaDB on Server A.
+
+The conversation history is also replicated to Server B using the MariaDB replication configured in Week 4.
+
+I checked the replication on Server B. The database contained 8 saved messages, both replication threads were running and the reported delay was 0 seconds.
+
+The chat application uses Server A. Server B works as a read-only replica.
+EOF        const input = document.getElementById("messageInput");
         const form = document.getElementById("chatForm");
         const status = document.getElementById("status");
         const sendButton = document.getElementById("sendButton");

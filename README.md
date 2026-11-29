@@ -32,3 +32,13 @@ The health endpoint shows the github commit that is currently running on the ser
 http://193.166.24.211/viikko5/
 
 
+
+## Database replication
+
+The Week 5 chat uses MariaDB on Server A.
+
+The conversation history is also replicated to Server B using the MariaDB replication configured in Week 4.
+
+I checked the replication on Server B. The database contained 8 saved messages, both replication threads were running and the reported delay was 0 seconds.
+
+The chat application uses Server A. Server B works as a read-only replica.
