@@ -182,12 +182,11 @@ The "free -h" command showed 3.7 GiB of RAM, with about 2.6 GiB available while 
 Finally I checked the ports with "ss -ltnp". Gunicorn was listening on 127.0.0.1:5002 and Ollama on 127.0.0.1:11434. Neither was listening on a public interface.
 
 These results matched the server setup I had planned.
-
 ## Server command outputs
 
-I also saved some outputs from the server to show that everything was working. I removed the password information and shortened the outputs a little.
+I checked the services and server settings using these commands. I shortened the outputs a little and left out the password information.
 
-**Systemd service**
+### Service and permissions
 
     $ systemctl status week5-chat
     Active: active (running)
@@ -196,22 +195,21 @@ I also saved some outputs from the server to show that everything was working. I
     User=week5chat
     Group=week5chat
 
-**File permissions**
-
     $ sudo ls -ld /opt/week5-chat
-    drwxr-x--- 4 root root 4096 /opt/week5-chat
+    drwxr-x--- root root /opt/week5-chat
 
     $ sudo ls -l /etc/week5-chat.env /etc/week5-commit.env
     -rw-r----- root week5chat /etc/week5-chat.env
     -rw-r----- root week5chat /etc/week5-commit.env
 
-**Database permissions**
+### Database permissions
 
-    $ SHOW GRANTS FOR 'week5chat'@'localhost';
+I checked the database user using SHOW GRANTS. I removed the password hash from the output.
+
     GRANT SELECT, INSERT, UPDATE, DELETE
     ON week5_chat.* TO week5chat@localhost
 
-**Ollama and memory**
+### Ollama and memory
 
     $ ollama list
     qwen2.5:0.5b-instruct    397 MB
@@ -221,11 +219,16 @@ I also saved some outputs from the server to show that everything was working. I
 
     $ free -h
     Mem: 3.7Gi total, 1.1Gi used, 2.6Gi available
+    Swap: 0B
 
-**Network**
+    $ df -h /
+    Filesystem    Size    Used    Avail    Use%
+    /dev/vda1      77G     6.1G     71G      8%
+
+### Local ports
 
     $ sudo ss -ltnp
     127.0.0.1:5002     gunicorn
     127.0.0.1:11434    ollama
 
-These results showed that the chat was running with the correct permissions and both Flask and Ollama were only listening on localhost.
+The results showed that the application was running with the correct permissions. Gunicorn and Ollama were also only listening on localhost.
