@@ -30,3 +30,5 @@ The health endpoint shows the github commit that is currently running on the ser
 ## Application
 
 http://193.166.24.211/viikko5/
+
+

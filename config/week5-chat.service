@@ -1,0 +1,25 @@
+
+[Unit]
+Description=Week 5 AI Chat
+After=network.target mariadb.service ollama.service
+Wants=mariadb.service ollama.service
+
+[Service]
+Type=simple
+User=week5chat
+Group=week5chat
+WorkingDirectory=/opt/week5-chat
+EnvironmentFile=/etc/week5-chat.env
+
+ExecStart=/opt/week5-chat/.venv/bin/gunicorn --workers 1 --threads 2 --timeout 180 --bind 127.0.0.1:5002 app:app
+
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
+
