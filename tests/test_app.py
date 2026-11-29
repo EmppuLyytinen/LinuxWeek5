@@ -96,3 +96,7 @@ def test_history(monkeypatch):
     assert response.json["messages"] == [
         {"role": "user", "content": "Hello"},
         {"role": "assistant", "content": "Hi"}]
+
+
+def test_ci_failure_demo():
+    assert 1 == 2
