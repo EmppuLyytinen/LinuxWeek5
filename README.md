@@ -164,3 +164,21 @@ Gunicorn was listening on 127.0.0.1:5002 and Ollama on 127.0.0.1:11434. Neither 
 I also checked that the database password was stored in a protected environment file and not in the github repository.
 
 Everything seemed to work like it should during these checks.
+
+## Server command outputs
+
+I also checked the actual server settings to make sure everything was working.
+
+The "systemctl status" command showed that week5-chat was active and running. I also used "systemctl show" to check the user and group. Both were set to "week5chat".
+
+I checked the file permissions using "ls -l". The application folder had permissions 750 and both environment files had permissions 640. The environment files were owned by root and the week5chat group.
+
+I used "SHOW GRANTS" to check the database permissions. The week5chat database user only had SELECT, INSERT, UPDATE and DELETE permissions on the week5_chat database. I left the password information out.
+
+I checked the installed model using "ollama list". Qwen2.5 0.5B was installed and the model file was 397 MB. When I ran the model, "ollama ps" showed 486 MB and 100% CPU usage.
+
+The "free -h" command showed 3.7 GiB of RAM, with about 2.6 GiB available while the model was running. I also checked the disk using "df -h". The server had 77 GiB of storage and 71 GiB was available.
+
+Finally I checked the ports with "ss -ltnp". Gunicorn was listening on 127.0.0.1:5002 and Ollama on 127.0.0.1:11434. Neither was listening on a public interface.
+
+These results matched the server setup I had planned.
