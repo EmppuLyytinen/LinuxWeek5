@@ -30,3 +30,54 @@ jobs:
 
       - name: Run tests
         run: python -m pytest -v
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    concurrency:
+      group: week5-production
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Configure SSH
+        env:
+          PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy Week 5
+        run: |
+          set -euo pipefail
+
+          target="week5deploy@100.106.229.88"
+          release="/srv/week5-incoming/$GITHUB_SHA"
+
+          ssh -o BatchMode=yes "$target" "mkdir -p '$release'"
+
+          rsync -azR \
+            app.py requirements.txt templates/index.html \
+            "$target:$release/"
+
+          ssh -o BatchMode=yes "$target" \
+            "sudo -n /usr/local/sbin/week5-deploy '$GITHUB_SHA'"
+
+          ssh -o BatchMode=yes "$target" \
+            "curl -fsS http://127.0.0.1:5002/health"
